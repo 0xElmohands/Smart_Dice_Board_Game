@@ -3,10 +3,14 @@
 ## Completed
 - Phase 1: project setup (Python 3.12 venv, Git + GitHub, folder structure, dependencies, documentation files, check_setup.py passed).
 
+## Completed (Phases 2-3)
+- Boards (JSON), Board class, rewards, SnakesLaddersEnv, BFS solver, docs/mdp.md.
+- Gymnasium and SB3 check_env passed on all 3 boards. 21 pytest tests passed.
+- BFS minimum moves: small 3, medium 3, large 7.
+- Still missing tests (added later): seed reproducibility, model save/load, training smoke tests.
+
 ## Pending
-2. Gymnasium environment implementation (NEXT)
-3. Environment testing and validation
-4. Random agent and BFS
+4. Random agent and BFS agent wrapper (NEXT)
 5. Q-Learning and SARSA
 6. DQN, PPO, A2C
 7. Pilot experiments
@@ -58,4 +62,4 @@
 - None.
 
 ## Next Step
-- Phase 2, Step 1: design the board JSON format and create the three board configurations.
+- Phase 4: implement the Random Agent and BFS agent, plus a shared evaluation function.
