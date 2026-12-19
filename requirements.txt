@@ -1,0 +1,11 @@
+﻿# PyTorch (CPU) is installed separately, see README.md.
+numpy>=1.26
+gymnasium>=1.0
+stable-baselines3>=2.3
+pygame>=2.5
+matplotlib>=3.8
+seaborn>=0.13
+pandas>=2.1
+tqdm>=4.66
+tensorboard>=2.15
+pytest>=8.0

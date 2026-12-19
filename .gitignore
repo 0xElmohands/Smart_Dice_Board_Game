@@ -1,0 +1,19 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Project outputs (folders are kept via .gitkeep, contents are not committed)
+models/*
+results/*
+logs/*
+!models/.gitkeep
+!results/.gitkeep
+!logs/.gitkeep
+
+# OS / IDE
+Thumbs.db
+.DS_Store
+.vscode/
