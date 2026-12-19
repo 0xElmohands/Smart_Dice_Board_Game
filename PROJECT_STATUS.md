@@ -1,11 +1,10 @@
 ﻿# PROJECT STATUS
 
 ## Completed
-- Phase 1, Steps 1-5: Python 3.12 venv, Git init, folder structure, dependencies, documentation files.
+- Phase 1: project setup (Python 3.12 venv, Git + GitHub, folder structure, dependencies, documentation files, check_setup.py passed).
 
 ## Pending
-1. Phase 1: check_setup.py verification and first Git commit (IN PROGRESS)
-2. Gymnasium environment implementation
+2. Gymnasium environment implementation (NEXT)
 3. Environment testing and validation
 4. Random agent and BFS
 5. Q-Learning and SARSA
@@ -17,11 +16,14 @@
 11. Advanced experiments
 12. Final documentation
 
-## Environment
+## Environment (verified by check_setup.py)
 - OS: Windows, IDE: VS Code
 - Project path: C:\SMART DICE BOARD GAME
+- GitHub: https://github.com/0xElmohands/Smart_Dice_Board_Game (branch: main)
 - Python 3.12.2 in .venv (system also has Python 3.15, not used)
-- PyTorch CPU build; training on CPU by default
+- numpy 2.5.5, gymnasium 1.4.0, stable_baselines3 2.9.2, torch 2.16.0+cpu
+- pygame 2.6.1, matplotlib 3.11.2, seaborn 0.13.2, pandas 3.1.2, pytest 9.2.0
+- CUDA not used; training on CPU by default
 
 ## Design Decisions
 - Observation: Discrete(N), zero-indexed (square = obs + 1).
@@ -56,4 +58,4 @@
 - None.
 
 ## Next Step
-- Run check_setup.py, make the first commit, then start Phase 2 (environment).
+- Phase 2, Step 1: design the board JSON format and create the three board configurations.
