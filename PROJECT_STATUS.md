@@ -9,6 +9,18 @@
 - BFS minimum moves: small 3, medium 3, large 7.
 - Still missing tests (added later): seed reproducibility, model save/load, training smoke tests.
 
+## Completed (Phase 5, in progress)
+- TabularAgent base, Q-Learning, SARSA, tabular training loop, run_tabular.py. 69 tests passing.
+- Pilot (2 seeds, 30k steps) archived in docs/pilot_archive/tabular_pilot_phase5.zip.
+
+## Key Finding (pilot, to be confirmed with 5 seeds)
+- Positive reward cycle on the large board: snake 99->41, then ladders 51->72 and 78->94, net +19 per 4 steps.
+- Q-Learning (seeds 0,1): success 0.0, reward 967. SARSA (seeds 0,1): success 1.0, 9 moves, reward 155.
+- Details: docs/findings_reward_cycle.md. SARSA avoiding the cycle is NOT established.
+
+## Decisions after the pilot
+- Option A: keep the original large board and original reward in the primary experiments.
+- Advanced experiments (one factor at a time, all five algorithms): original board + original reward, original board + optimized reward, modified board + original reward.
 ## Pending
 4. Random agent and BFS agent wrapper (NEXT)
 5. Q-Learning and SARSA
@@ -59,7 +71,7 @@
 10. Learned policy vs BFS (Phase 9)
 
 ## Current Issues
-- None.
+- Q-Learning exploits a reward cycle on large (pilot). Needs confirmation on 5 seeds; epsilon decay and alpha still to be validated.
 
 ## Next Step
-- Phase 4: implement the Random Agent and BFS agent, plus a shared evaluation function.
+- Run the tabular hyperparameter pilot (decay-steps, alpha), then the full 30 tabular runs (5 seeds).
