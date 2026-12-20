@@ -27,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--boards", nargs="+", default=list(BOARD_NAMES), choices=BOARD_NAMES)
     p.add_argument("--algos", nargs="+", default=list(ALGORITHMS), choices=list(ALGORITHMS))
     p.add_argument("--seeds", type=int, default=5, help="number of seeds (0..n-1)")
+    p.add_argument("--seed-start", type=int, default=0, help="first seed (seeds: start..start+n-1)")
     p.add_argument("--steps", type=int, default=100_000, help="environment steps per run")
     p.add_argument("--eval-interval", type=int, default=1_000)
     p.add_argument("--alpha", type=float, default=0.1)
@@ -51,7 +52,7 @@ def main() -> None:
     for board_name in a.boards:
         board = load_board(board_name)
         for algo_name in a.algos:
-            for seed in range(a.seeds):
+            for seed in range(a.seed_start, a.seed_start + a.seeds):
                 stem = f"{algo_name}_{board_name}_seed{seed}"
                 hist_path = log_dir / f"{stem}.json"
                 if hist_path.exists() and not a.overwrite:
@@ -78,8 +79,8 @@ def main() -> None:
                     {**final, "train_time": history["train_time_seconds"]}
                 )
                 print(f"[done] {stem} | success {final['success_rate']} | "
-                      f"moves {final['avg_moves_success']} | reward {final['avg_reward']:.1f} | "
-                      f"time {history['train_time_seconds']:.1f}s")
+                        f"moves {final['avg_moves_success']} | reward {final['avg_reward']:.1f} | "
+                        f"time {history['train_time_seconds']:.1f}s")
 
     if summary:
         print("\nFinal-evaluation summary (mean +- std over the seeds run in this call)")
@@ -90,8 +91,8 @@ def main() -> None:
                     return "n/a"
                 return f"{np.mean(vals):.2f} +- {np.std(vals):.2f}"
             print(f"{board_name:<7} {algo_name:<9} n={len(rows)} success {ms('success_rate')} | "
-                  f"moves {ms('avg_moves_success')} | reward {ms('avg_reward')} | "
-                  f"time {ms('train_time')}s")
+                    f"moves {ms('avg_moves_success')} | reward {ms('avg_reward')} | "
+                    f"time {ms('train_time')}s")
 
 
 if __name__ == "__main__":
