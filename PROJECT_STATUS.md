@@ -18,6 +18,14 @@
 - Q-Learning (seeds 0,1): success 0.0, reward 967. SARSA (seeds 0,1): success 1.0, 9 moves, reward 155.
 - Details: docs/findings_reward_cycle.md. SARSA avoiding the cycle is NOT established.
 
+## Final tabular results (seeds 5-9, frozen config D, 100k steps, original boards/reward)
+- small, medium: Q-Learning and SARSA 5/5 success, 3 moves, BFS gap 0, reward 140.
+- large, Q-Learning: 0/5 success, reward 946-967, positive cycle (+19 per loop) confirmed by trace in 5/5 runs.
+- large, SARSA: 5/5 success, 9 moves (BFS gap 2; BFS optimum 7), reward 155, no cycle (traced).
+- Not generalized: under config A, SARSA also cycled in the pilot (0/5 success).
+- Std in final summary uses ddof=1 (pandas); the pilot summary used ddof=0.
+- Files: results/final_tabular_runs.csv, results/final_tabular_summary.csv, logs/tabular, models/tabular.
+
 ## Decisions after the pilot
 - Option A: keep the original large board and original reward in the primary experiments.
 - Advanced experiments (one factor at a time, all five algorithms): original board + original reward, original board + optimized reward, modified board + original reward.
@@ -74,4 +82,4 @@
 - Q-Learning exploits a reward cycle on large (pilot). Needs confirmation on 5 seeds; epsilon decay and alpha still to be validated.
 
 ## Next Step
-- Run the tabular hyperparameter pilot (decay-steps, alpha), then the full 30 tabular runs (5 seeds).
+- Phase 6: DQN, PPO, A2C with Stable-Baselines3 (seeds 5-9, 100k steps, same boards/reward, frozen before running).
