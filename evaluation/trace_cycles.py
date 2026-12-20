@@ -1,4 +1,9 @@
-"""Verify suspected reward cycles by tracing the deterministic policy of saved agents."""
+"""Verify suspected reward cycles by tracing the deterministic policy of saved agents.
+
+Usage:
+    python -m evaluation.trace_cycles hpD hpA   (pilot folders, seeds 0-4)
+    python -m evaluation.trace_cycles final     (final runs, seeds 5-9)
+"""
 
 import sys
 from pathlib import Path
@@ -37,9 +42,11 @@ def find_cycle(squares, rewards):
 def main(tags):
     print(f"{'config':<7}{'algo':<10}{'seed':<5}{'success':<8}{'steps':<6}{'total':<8}cycle (squares) / net per loop")
     for tag in tags:
+        folder = "tabular" if tag == "final" else f"tabular_{tag}"
+        seeds = range(5, 10) if tag == "final" else range(5)
         for algo, cls in CLASSES.items():
-            for seed in range(5):
-                path = ROOT / "models" / f"tabular_{tag}" / f"{algo}_large_seed{seed}.npz"
+            for seed in seeds:
+                path = ROOT / "models" / folder / f"{algo}_large_seed{seed}.npz"
                 if not path.exists():
                     print(f"[missing] {path}")
                     continue
@@ -51,4 +58,4 @@ def main(tags):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["hpA", "hpB", "hpC", "hpD", "hpE"])
+    main(sys.argv[1:] or ["hpD", "hpA"])
