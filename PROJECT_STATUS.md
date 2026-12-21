@@ -18,6 +18,16 @@
 - Q-Learning (seeds 0,1): success 0.0, reward 967. SARSA (seeds 0,1): success 1.0, 9 moves, reward 155.
 - Details: docs/findings_reward_cycle.md. SARSA avoiding the cycle is NOT established.
 
+
+## Final results, all 75 runs (seeds 5-9, original boards/reward, 100k steps; evaluation/aggregate_final.py)
+- Files: results/final_all_runs.csv, final_all_summary.csv, baselines_summary.csv. Convergence: docs/convergence_definition.md.
+- small/medium: all 5 algorithms 5/5 success, about 3 moves (BFS 3). Differences only in convergence speed.
+- large success: Q-Learning 0/5, SARSA 5/5 (gap 2), DQN 5/5 (gap 3.0 mean), PPO 3/5, A2C 5/5 (gap 0.4).
+- Failed runs (7): Q-Learning large x5, PPO large seeds 8,9; all traced: positive cycle +19.
+- Large standard convergence rate: Q-L 0/5, SARSA 5/5, DQN 1/5, PPO 3/5, A2C 5/5.
+- Mean reward is misleading on large (cycle runs score 946-967 vs BFS 157).
+- Random: success 1.0/1.0/0.99, moves 16.3/23.5/52.9. BFS: 3/3/7 moves.
+
 ## Final tabular results (seeds 5-9, frozen config D, 100k steps, original boards/reward)
 - small, medium: Q-Learning and SARSA 5/5 success, 3 moves, BFS gap 0, reward 140.
 - large, Q-Learning: 0/5 success, reward 946-967, positive cycle (+19 per loop) confirmed by trace in 5/5 runs.
@@ -82,4 +92,7 @@
 - Q-Learning exploits a reward cycle on large (pilot). Needs confirmation on 5 seeds; epsilon decay and alpha still to be validated.
 
 ## Next Step
-- Phase 6: DQN, PPO, A2C with Stable-Baselines3 (seeds 5-9, 100k steps, same boards/reward, frozen before running).
+
+Plots and comparison tables (Phase 9), then Pygame (Phase 10), advanced experiments (Phase 11).
+
+
