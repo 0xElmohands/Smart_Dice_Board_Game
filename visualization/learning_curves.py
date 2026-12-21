@@ -25,7 +25,7 @@ ALGOS = {  # name -> (log folder, file prefix)
     "PPO": ("drl", "ppo"),
     "A2C": ("drl", "a2c"),
 }
-COLORS = dict(zip(ALGOS, sns.color_palette("deep", len(ALGOS))))
+from visualization.style import COLORS, apply_style, save_figure
 METRICS = {
     "success_rate": "Success rate",
     "avg_moves_success": "Moves per successful game",
@@ -95,12 +95,12 @@ def figure(board, algos, title, filename):
             "  (mean +- std over seeds 5-9; moves use successful evaluations only)")
     fig.suptitle(f"{title} - {board} board{note}", fontsize=10)
     fig.tight_layout()
-    fig.savefig(OUT / filename, dpi=150)
+    save_figure(fig, filename.replace(".png", ""), OUT)
     plt.close(fig)
 
 
 def main():
-    sns.set_theme(style="whitegrid")
+    apply_style()
     OUT.mkdir(parents=True, exist_ok=True)
     groups = {
         "all": (list(ALGOS), "All five algorithms"),
