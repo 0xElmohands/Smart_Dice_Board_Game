@@ -1,19 +1,96 @@
-﻿# Python
+# Python environments, caches and tooling
 __pycache__/
 *.py[cod]
-.venv/
+/.venv*/
+/venv*/
+/env/
+/ENV/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
+.coverage*
+htmlcov/
+*.egg-info/
 
-# Project outputs (folders are kept via .gitkeep, contents are not committed)
-models/*
-results/*
-logs/*
-!models/.gitkeep
-!results/.gitkeep
-!logs/.gitkeep
+# Build, temporary, and local output
+/dist/
+/build/
+/artifacts/
+/tmp/
+/temp/
+*.tmp
+*.bak
+*.swp
+*.log
 
-# OS / IDE
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/.aws/
+/.codex/
+/.agents/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials.json
+credentials.local.*
+secrets.json
+secrets.local.*
+
+# Experiment workspaces
+/logs/*
+!/logs/.gitkeep
+/models/*
+!/models/.gitkeep
+
+# Frozen primary checkpoints used by the desktop app
+!/models/tabular/
+/models/tabular/*
+!/models/tabular/qlearning_small_seed[5-9].npz
+!/models/tabular/qlearning_medium_seed[5-9].npz
+!/models/tabular/qlearning_large_seed[5-9].npz
+!/models/tabular/sarsa_small_seed[5-9].npz
+!/models/tabular/sarsa_medium_seed[5-9].npz
+!/models/tabular/sarsa_large_seed[5-9].npz
+!/models/drl/
+/models/drl/*
+!/models/drl/dqn_small_seed[5-9].zip
+!/models/drl/dqn_medium_seed[5-9].zip
+!/models/drl/dqn_large_seed[5-9].zip
+!/models/drl/ppo_small_seed[5-9].zip
+!/models/drl/ppo_medium_seed[5-9].zip
+!/models/drl/ppo_large_seed[5-9].zip
+!/models/drl/a2c_small_seed[5-9].zip
+!/models/drl/a2c_medium_seed[5-9].zip
+!/models/drl/a2c_large_seed[5-9].zip
+
+# Curated figures and final tables for the report and README
+/results/*
+!/results/.gitkeep
+!/results/final_all_runs.csv
+!/results/final_all_summary.csv
+!/results/baselines_summary.csv
+!/results/comparison_table.csv
+!/results/plots/
+/results/plots/*
+!/results/plots/curves_all_large.png
+!/results/plots/fig_convergence_rate.png
+!/results/plots/fig_rl_vs_bfs.png
+!/results/plots/fig_rl_vs_random.png
+!/results/reward_optimization/
+/results/reward_optimization/*
+!/results/reward_optimization/paired_runs.csv
+!/results/reward_optimization/paired_summary.csv
+
+# IDE and OS
+.vscode/
+.idea/
 Thumbs.db
 .DS_Store
-.vscode/
+desktop.ini

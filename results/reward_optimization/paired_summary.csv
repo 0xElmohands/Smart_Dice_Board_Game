@@ -1,0 +1,7 @@
+algo,condition,paired_seeds,success_rate,winning_moves,bfs_gap,standard_convergence_rate,standard_convergence_steps,strict_convergence_rate,strict_convergence_steps,confirmed_positive_cycles,mean_training_seconds
+Q-Learning,original,5,0.0,N/A,N/A,0.0,N/A,0.0,N/A,5,5.588923139998587
+Q-Learning,optimized,5,1.0,7.0,0.0,1.0,5600.0,1.0,6200.0,0,2.2462267999741017
+PPO,original,5,0.6,7.0,0.0,0.6,20000.0,0.6,79666.66666666667,2,71.99545201998698
+PPO,optimized,5,1.0,7.0,0.0,1.0,25200.0,1.0,46200.0,0,81.89933016000722
+A2C,original,5,1.0,7.4,0.4,1.0,29200.0,0.8,59000.0,0,59.63335570000927
+A2C,optimized,5,1.0,7.0,0.0,1.0,21600.0,1.0,37600.0,0,68.15627044001012
