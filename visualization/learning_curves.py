@@ -1,6 +1,6 @@
 """Learning curves from the saved logs of the 75 final runs (no training here).
 
-Output: results/plots/learning_curves_<board>.png and algorithm-group comparison figures.
+Output: results/plots/curves_<group>_<board>.png and matching PDF files.
 """
 
 import json
@@ -70,9 +70,10 @@ def plot_metric(ax, board, algos, metric):
         steps, arr = load_curves(board, algo)[metric]
         n_valid = np.sum(~np.isnan(arr), axis=0)
         with np.errstate(all="ignore"):
-            mean = np.nanmean(arr, axis=0)
-            std = np.nanstd(arr, axis=0, ddof=1)
-        mean[n_valid < 1] = np.nan
+            mean = np.full(len(steps), np.nan)
+            std = np.full(len(steps), np.nan)
+            mean[n_valid > 0] = np.nanmean(arr[:, n_valid > 0], axis=0)
+            std[n_valid > 1] = np.nanstd(arr[:, n_valid > 1], axis=0, ddof=1)
         std = np.where(n_valid < 2, 0.0, std)  # std undefined for fewer than 2 values
         ax.plot(steps, mean, label=algo, color=COLORS[algo], linewidth=1.6)
         ax.fill_between(steps, np.clip(mean - std, lo, hi), np.clip(mean + std, lo, hi),
@@ -114,4 +115,9 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT)
+    OUT = parser.parse_args().output
     main()

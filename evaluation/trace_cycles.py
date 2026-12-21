@@ -17,12 +17,16 @@ CLASSES = {"qlearning": QLearningAgent, "sarsa": SarsaAgent}
 
 
 def trace(agent, board="large"):
-    env = SnakesLaddersEnv(board)
+    return trace_policy(SnakesLaddersEnv(board), agent.act)
+
+
+def trace_policy(env, act):
+    """Replay a deterministic policy through the supplied environment."""
     obs, _ = env.reset(seed=0)
-    squares, rewards, term = [1], [], False
+    squares, rewards, term = [int(obs) + 1], [], False
     trunc = False
     while not (term or trunc):
-        obs, r, term, trunc, info = env.step(agent.act(int(obs)))
+        obs, r, term, trunc, info = env.step(act(int(obs)))
         squares.append(info["position"])
         rewards.append(r)
     return squares, rewards, term

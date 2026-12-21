@@ -1,7 +1,6 @@
 # Analysis of the Smart Dice Board Game Experiments
 
-Status: written after Phase 9 (75 final runs). Questions 3 and 7 are only PARTIALLY answered and
-will be updated after the Phase 11 advanced experiments.
+Scope: 75 original-reward runs and a separate 15-run paired reward experiment on Large.
 
 ## 0. Scope and conventions
 
@@ -58,8 +57,8 @@ Baselines (`results/baselines_summary.csv`):
 | large | 7 | 157 | 0.99 | 52.9 | 5.3 |
 
 Seven of the 75 final runs failed: Q-Learning on large (seeds 5-9) and PPO on large (seeds 8 and 9).
-Each of these seven was traced (`evaluation/trace_cycles.py`, `evaluation/trace_drl.py`) and each one
-ends in the positive reward cycle described in Section 5.
+Replaying all saved policies with `python -m evaluation.audit_final` confirmed the positive
+reward cycle described in Section 5 for each of these seven runs.
 
 ## 2. Answers to the ten instructor questions
 
@@ -90,22 +89,18 @@ ends in the positive reward cycle described in Section 5.
   are handled by the environment with a penalty and no movement, rather than by action masking.
 
 ### Question 3. How does the reward function affect the learned policy?
-**Status: PARTIALLY answered. To be completed with the Phase 11 reward-optimization experiments.**
-- [E] With the original reward the learned policy depends strongly on the board layout. On small and
-  medium, all five algorithms learned the minimum-move solution. On large, 7 of 25 final runs
+**Status: answered for the original reward and the paired alternative reward experiment.**
+- [E] With the original reward the learned policy depends strongly on the board layout. On small and medium, 49 of 50 policies reached the BFS minimum. On large, 7 of 25 final runs
   (Q-Learning 5/5, PPO 2/5) learned a policy that never reaches the goal and instead repeats a cycle
-  that collects a positive reward (Section 5). Their mean reward (962.8 for Q-Learning, 473.4 for PPO)
-  is higher than the reward of the BFS path (157).
+  that collects a positive reward (Section 5). The seven failed runs earned 946–967, above the BFS return of 157. Across all five seeds, large-board means were 962.8 for Q-Learning and 473.4 for PPO.
 - [E] Therefore maximum cumulative reward within the 200-step limit is not the same objective as reaching
   the goal in the minimum number of moves. The agents optimised what the reward function paid for.
 - [T] On this board the reward satisfies: snake (-20) + normal (-1) + ladder (+20) + ladder (+20) = +19
-  per 4-step loop, whereas reaching the goal pays +100 once and ends the episode. A rough discounted
-  estimate for repeating the loop with gamma = 0.99 is about 19/4/(1 - 0.99) = 475, which exceeds 100.
-  This is an approximate theoretical estimate, not a measurement, and it ignores the finite horizon.
-- [H] Whether a modified reward (for example a larger goal reward or a penalty for revisiting squares)
-  removes the exploitation, and at what cost to the other metrics, has NOT been tested yet.
-- Planned (one factor at a time, all five algorithms): original board + original reward, original board +
-  optimized reward, modified board + original reward.
+  per four-step loop. Starting at square 94, the infinite-horizon discounted return of repeatedly
+  choosing the loop is `(-20 - gamma + 20 gamma^2 + 20 gamma^3) / (1 - gamma^4)`, approximately
+  457.3 at gamma = 0.99. The actual environment truncates at 200 moves.
+- [T] The optional reward experiment assigns -1 to every non-goal transition and +100 to the terminal transition. This makes all cycles strictly negative and ranks successful paths by their length. The design checked all 594 nonterminal state-action transitions.
+- [E] Under the alternative reward, Q-Learning and PPO improved from 0/5 and 3/5 success to 5/5 each. A2C stayed at 5/5 and its mean BFS gap fell from 0.4 to zero. All 15 treatment policies reached the goal in seven moves. The original condition had seven confirmed positive-reward loops and the treatment had zero. See the [paired experiment results](reward_optimization.md).
 
 ### Question 4. What is the role of epsilon-greedy exploration?
 **Status: answered for the mechanism; the quantitative effect is only partly characterised.**
@@ -113,7 +108,7 @@ ends in the positive reward cycle described in Section 5.
   training the Q-table is uninformative, so exploration is needed to discover ladders, snakes and the
   goal; later, a small epsilon (0.05) keeps some exploration while the policy is exploited. In this
   project epsilon decays exponentially from 1.0 to 0.05 over a configurable number of environment steps
-  (not episodes), so all boards and algorithms use the same schedule definition.
+  for both tabular methods on all three boards.
 - [E] The learned greedy policies are evaluated with epsilon = 0 (deterministic), so epsilon only shapes
   the training data. DQN used epsilon-greedy with exploration fraction 0.1 (decay over 10,000 steps);
   PPO and A2C explore through their stochastic policy with an entropy coefficient of 0
@@ -149,23 +144,21 @@ ends in the positive reward cycle described in Section 5.
   failed with decay 80,000 (C) and alpha 0.2 (E) and succeeded in 2/5 runs with decay 20,000 (B).
 - Consequence: SARSA "avoiding the cycle" is NOT a general property of the algorithm in these
   experiments; it depends on the hyperparameters (D improved SARSA but did not change Q-Learning).
-- [H] The explanation that SARSA accounts for exploration risk near the snake is untested. The effect of
-  the smaller learning rate of D is also untested (no ablation separates alpha from the decay length
-  beyond the one-factor pilot).
+- [E] Configurations A and D hold the decay length at 50,000 steps and differ only in the learning
+  rate. Reducing alpha from 0.1 to 0.05 increased SARSA's observed success from 0/5 to 5/5.
+- [H] An explanation based on SARSA accounting for exploration risk near the snake remains untested.
 
 ### Question 7. How do the number and location of snakes and ladders affect learning?
-**Status: PARTIALLY answered. To be completed with the modified-board experiment of Phase 11.**
+**Status: answered for the fixed boards. An independent placement effect remains unmeasured.**
 - [E] The three boards have 3/3, 5/5 and 8/8 snakes and ladders. On the large board the specific
   placement contains a snake (99 -> 41) that sends the player just before two consecutive ladders
   (51 -> 72 and 78 -> 94). Every traced failed run uses exactly this structure
-  (Section 5), so the placement, not an implementation error, is what creates the exploitable cycle.
+  (Section 5). The layout enables the cycle, and the original reward makes it profitable.
 - [E] No failure was observed on small and medium (all 50 runs of the five algorithms succeeded),
   although the existence or absence of positive cycles on those boards was not analysed separately.
 - Limitation: the number and the location of snakes and ladders are not varied independently; only three
   fixed boards exist, and board size changes with them (see Question 9). No claim about the effect of
   the number of snakes or ladders alone can be made yet.
-- Planned: a board with the same size and the cycle-creating placement removed, evaluated with the
-  original reward, and an analytic check of positive cycles in the transition graph of each board.
 
 ### Question 8. Can the agent learn a good policy with fewer training episodes?
 **Status: answered from existing logs, with caveats.**
@@ -176,7 +169,7 @@ Mean number of completed training episodes at the first checkpoint of the sustai
 |---|---:|---:|---:|---:|---:|
 | small | 67.2 | 67.8 | 12,260 | 262.2 | 3,170.6 |
 | medium | 39.6 | 42.2 | 12,248 | 4,743.2 | 431.6 |
-| large | no run converged | 267.2 | 7,551 (1 run) | 682 (3 runs) | 1,925.2 |
+| large | N/A | 267.2 | 7,551 (1 run) | 682 (3 runs) | 1,925.2 |
 
 - [E] Yes, on the deterministic boards a good policy is reached with few episodes: the tabular agents
   were already good at the first evaluation (1,000 environment steps), after about 40 to 68 episodes on
@@ -190,11 +183,15 @@ Mean number of completed training episodes at the first checkpoint of the sustai
   PPO 3/5); (iv) these are the convergence points of runs trained with a fixed 100,000-step budget and an
   epsilon schedule tied to 50,000 steps, so they are not the result of re-training with a smaller budget,
   which was not done.
-- [E, reading of `results/plots/curves_all_large.png`, not yet verified per seed] The mean success curve of
-  Q-Learning on large reaches high values early and then falls to 0 between roughly 15,000 and 30,000
-  steps. If confirmed per seed, a good policy can be found early and then lost, so that reaching a good
-  policy with few episodes does not imply keeping it. This must be verified from the individual logs
-  before it is stated as a finding.
+- [E] All five Q-Learning seeds on large first succeeded at step 1,000. Each then failed at every checkpoint after its last success, through step 100,000. The logs establish when success was lost. They contain checkpoint metrics rather than saved early policy trajectories.
+
+| Seed | Successful checkpoints | Last success | First persistent failure | Best winning moves |
+|---:|---:|---:|---:|---:|
+| 5 | 26 | 26,000 | 27,000 | 9 |
+| 6 | 17 | 17,000 | 18,000 | 10 |
+| 7 | 29 | 29,000 | 30,000 | 9 |
+| 8 | 16 | 16,000 | 17,000 | 9 |
+| 9 | 23 | 23,000 | 24,000 | 9 |
 
 ### Question 9. What happens when the board size increases?
 **Status: answered for the observed trends; the effect of size alone cannot be isolated.**
@@ -214,17 +211,14 @@ Mean number of completed training episodes at the first checkpoint of the sustai
 **Status: answered, with a distinction between two notions of optimality.**
 - [T] BFS gives the minimum number of moves on the deterministic board. This is not the same as the
   maximum cumulative reward in the original MDP with a 200-step limit.
-- [E] Minimum-move optimality (final policies, BFS gap = moves - BFS minimum):
-  small and medium: 24 of 25 successful runs per board group are optimal (all 25 on medium; on small one
-  DQN run had gap 2, mean gap 0.4); on large: A2C reached gap 0 in 4 of 5 runs (mean 0.4), PPO gap 0 in
-  all 3 successful runs, SARSA gap 2 in 5/5 runs, DQN gaps 0, 3, 3, 5 and 4 (mean 3.0).
+- [E] The per-run results contain 24/25 minimum-move policies on small, 25/25 on medium and 8/25 on large (8/18 among successful large runs), for 57/75 overall. The small-board exception is one DQN policy with a gap of 2. On large, the eight optimal policies comprise one DQN, three PPO and four A2C runs. SARSA finished two moves above optimum in all five runs. The five large DQN gaps were 0, 3, 3, 5 and 4.
 - [E] The 4 of 5 DQN final policies with gap above 2 alone prevent standard convergence for DQN on large
   (1/5); the low convergence rate is therefore explained by the final policy quality at the last
   checkpoint and not necessarily by oscillation.
 - [E] Reward optimality is different: policies that never reach the goal on large obtain 946-967 reward,
   more than the BFS path (157). Thus BFS is optimal in moves but not in the return achievable within the
   horizon. The return-optimal policy has not been computed; exact dynamic programming on the known
-  deterministic model would give it and is a candidate reference for Phase 11.
+  deterministic model would give it and remains a candidate reference for future work.
 - BFS was used only for board validation and as a baseline; it was never used to train an agent.
 
 ## 3. Hyperparameter sensitivity
@@ -292,7 +286,7 @@ All items below are [E] (traces of the saved greedy policies on the large board)
 - DRL pilot: positive-cycle runs were PPO P0 4, PPO P1 2 (net +18 and +19), DQN D1 3 (net +13 to +18),
   DQN D2 5 (net +19).
 - Final runs: Q-Learning seeds 5-9 and PPO seeds 8-9 on large, all net +19.
-- No algorithm is immune in general: SARSA, DQN and A2C also cycled under some pilot settings, even
+- No algorithm is immune in general: SARSA and DQN also cycled under some pilot settings, even
   though they did not in the final frozen configurations. The cause of the difference between algorithms
   and seeds is not established. PPO succeeded on seeds 5-7 and failed on seeds 8-9 with identical settings.
 - Details and the pilot archive: `docs/findings_reward_cycle.md`.
@@ -310,15 +304,6 @@ All items below are [E] (traces of the saved greedy policies on the large board)
   laptop, so they are not a like-for-like algorithmic cost.
 - The standard deviation of a 0/1 success indicator is only a rough indication of spread, and
   ddof differs between the early pilot summaries (0) and the final tables (1).
-- The return-optimal policy, the existence of positive cycles on small and medium, and all
-  advanced-experiment questions (stochastic dice, dynamic boards, reward optimization, modified board) are
-  not yet analysed.
-
-## 7. Update plan after Phase 11
-
-1. Questions 3 and 7: add the three controlled comparisons (original/original, original board with
-   optimized reward, modified board with original reward) for all five algorithms.
-2. Question 8: verify per seed the early success and later loss of Q-Learning on large, from the existing logs.
-3. Question 9: if the modified board has the same size as large, separate size from placement.
-4. Question 10: add the return-optimal reference policy by dynamic programming (no learning).
-5. Re-state this document with the new tables and figures; keep the labels [E], [T], [H].
+- The return-optimal policy under the original reward and the presence of positive cycles on
+  Small and Medium remain open questions. The optional experiment isolates a reward change
+  on the original Large board.

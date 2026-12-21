@@ -30,13 +30,14 @@ FROZEN_OVERRIDES = {
 }
 
 
-def run_paths(algo: str, board: str, seed: int):
+def run_paths(algo: str, board: str, seed: int, tag: str = ""):
     stem = f"{algo}_{board}_seed{seed}"
-    return stem, ROOT / "models" / "drl", ROOT / "logs" / "drl"
+    folder = f"drl_{tag}" if tag else "drl"
+    return stem, ROOT / "models" / folder, ROOT / "logs" / folder
 
 
-def is_done(algo, board, seed) -> bool:
-    stem, model_dir, log_dir = run_paths(algo, board, seed)
+def is_done(algo, board, seed, tag="") -> bool:
+    stem, model_dir, log_dir = run_paths(algo, board, seed, tag)
     return (log_dir / f"{stem}.json").exists() and (model_dir / f"{stem}.zip").exists()
 
 
@@ -44,18 +45,21 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--algos", nargs="+", default=list(FROZEN_OVERRIDES), choices=list(FROZEN_OVERRIDES))
     p.add_argument("--boards", nargs="+", default=list(BOARD_NAMES), choices=BOARD_NAMES)
+    p.add_argument("--tag", default="", help="output-folder suffix for reproduction runs")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    if a.tag and not a.tag.replace("-", "").replace("_", "").isalnum():
+        p.error("--tag must use letters, numbers, hyphens or underscores")
 
     plan = [(algo, board, seed) for board in a.boards for algo in a.algos for seed in SEEDS]
-    pending = [r for r in plan if not is_done(*r)]
+    pending = [r for r in plan if not is_done(*r, a.tag)]
     print(f"{len(plan)} runs | done {len(plan) - len(pending)} | pending {len(pending)}")
     if a.dry_run:
         return
 
     for algo, board, seed in plan:
-        stem, model_dir, log_dir = run_paths(algo, board, seed)
-        if is_done(algo, board, seed):
+        stem, model_dir, log_dir = run_paths(algo, board, seed, a.tag)
+        if is_done(algo, board, seed, a.tag):
             print(f"[skip] {stem}")
             continue
         t0 = time.perf_counter()

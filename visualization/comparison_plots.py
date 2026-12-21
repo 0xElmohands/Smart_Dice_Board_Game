@@ -335,13 +335,18 @@ def main():
     fig_vs_random(runs, base)
     fig_vs_bfs(runs)
     table = build_table(runs)
-    table.to_csv(RES / "comparison_table.csv", index=False, na_rep="N/A")
+    table.to_csv(OUT.parent / "comparison_table.csv", index=False, na_rep="N/A")
     with open(OUT / "captions.md", "w", encoding="utf-8") as f:
         f.write("\n\n".join(CAPTIONS.values()) + "\n")
-    print("\nSaved results/comparison_table.csv and results/plots/captions.md")
+    print(f"\nSaved {OUT.parent / 'comparison_table.csv'} and {OUT / 'captions.md'}")
     pd.set_option("display.width", 250)
     print(table.to_string(index=False, na_rep="N/A"))
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT)
+    OUT = parser.parse_args().output
     main()
